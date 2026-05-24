@@ -1,0 +1,16 @@
+services:
+  # 1. Node.js 서버 컨테이너
+  app:
+    build: .
+    # 주의: 여기서 포트(ports)를 뚫지 않습니다! 
+    # Nginx를 통해서만 접근 가능하도록 내부망에만 숨겨둡니다.
+
+  # 2. Nginx 리버스 프록시 컨테이너
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80" # 외부의 80번 포트를 Nginx의 80번으로 연결
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro # 우리가 만든 설정 파일을 덮어씌웁니다.
+    depends_on:
+      - app # app 컨테이너가 먼저 켜진 후 Nginx가 켜지도록 순서를 보장합니다.
